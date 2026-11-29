@@ -24,6 +24,20 @@ Expected result:
 Setup complete: Hugging Face token loaded securely.
 ```
 
+## Prompt design
+
+The program uses two messages when it calls the model:
+
+- **System prompt:** permanent instructions that define the AI's role and force
+  the result into one short summary plus exactly three takeaways.
+- **User prompt:** the article supplied by the user, introduced with the clear
+  request to summarize it.
+
+The model is called through the Hugging Face `InferenceClient`. Free Hugging
+Face accounts receive limited monthly inference credits; requests may stop
+working when those credits are used. Check the Hugging Face account billing
+page if that happens.
+
 ## Planned project files
 
 ```text
