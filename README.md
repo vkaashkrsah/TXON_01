@@ -8,6 +8,22 @@ The finished program will accept text typed in the terminal or read from a local
 
 We are building this project one part at a time. The first commit contains the project setup only; the Python summarizer and API connection will be added in later steps.
 
+## Current step: secure token check
+
+`summarizer.py` currently loads `HF_TOKEN` from the local `.env` file and checks
+that it looks like a Hugging Face token. It never prints the token. Run this
+setup check with:
+
+```bash
+python summarizer.py
+```
+
+Expected result:
+
+```text
+Setup complete: Hugging Face token loaded securely.
+```
+
 ## Planned project files
 
 ```text
