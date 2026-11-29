@@ -1,77 +1,28 @@
-"""Starter setup check for the TXON_01 text summarizer."""
+"""Free local text summarizer for TXON AI Engineer Internship Task 01."""
 
-import os
+import re
+from pathlib import Path
 
-from huggingface_hub import InferenceClient
-from dotenv import load_dotenv
-
-
-MODEL_ID = "deepseek-ai/DeepSeek-V4.1-Flash"
-SYSTEM_PROMPT = """You are a precise text summarizer.
-Summarize the user's article in clear, simple language.
-Return exactly this format:
-Summary: <two concise sentences>
-Takeaways:
-- <first takeaway>
-- <second takeaway>
-- <third takeaway>
-Do not add headings or extra bullets beyond this format."""
+from transformers import pipeline
 
 
-def get_huggingface_token() -> str:
-    """Load and validate the Hugging Face token from the local .env file."""
-    load_dotenv()
-    token = os.getenv("HF_TOKEN")
-
-    if not token or token == "hf_replace_this_with_your_private_token":
-        raise ValueError(
-            "HF_TOKEN was not found. Add your Hugging Face token to the .env file."
-        )
-
-    if not token.startswith("hf_"):
-        raise ValueError("HF_TOKEN must start with 'hf_'. Check your .env file.")
-
-    return token
-
-
-def summarize_text(article: str, token: str) -> str:
-    """Ask a Hugging Face hosted model for a summary and three takeaways."""
-    client = InferenceClient(model=MODEL_ID, api_key=token, timeout=60)
-    response = client.chat_completion(
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {
-                "role": "user",
-                "content": f"Summarize this article:\n\n{article}",
-            },
-        ],
-        max_tokens=220,
-        temperature=0.2,
-    )
-
-    summary = response.choices[0].message.content
-    if not summary:
-        raise RuntimeError("The AI model returned an empty response.")
-
-    return summary.strip()
+MODEL_ID = "sshleifer/distilbart-cnn-12-6"
+MAX_INPUT_CHARACTERS = 12_000
 
 
 def read_text_file(file_path: str) -> str:
     """Read article text from a UTF-8 .txt file."""
-    path = file_path.strip()
-    if not path:
+    path = Path(file_path.strip())
+    if not str(path):
         raise ValueError("Please provide a file path.")
-    if not path.lower().endswith(".txt"):
+    if path.suffix.lower() != ".txt":
         raise ValueError("Please choose a .txt file.")
-
     try:
-        with open(path, "r", encoding="utf-8") as file:
-            article = file.read().strip()
+        article = path.read_text(encoding="utf-8").strip()
     except FileNotFoundError as error:
         raise ValueError(f"File not found: {path}") from error
     except OSError as error:
         raise ValueError(f"Could not read the file: {error}") from error
-
     return validate_article(article)
 
 
@@ -80,6 +31,10 @@ def validate_article(article: str) -> str:
     clean_article = article.strip()
     if len(clean_article) < 40:
         raise ValueError("Please provide at least 40 characters of article text.")
+    if len(clean_article) > MAX_INPUT_CHARACTERS:
+        raise ValueError(
+            f"Please provide at most {MAX_INPUT_CHARACTERS:,} characters at one time."
+        )
     return clean_article
 
 
@@ -89,7 +44,6 @@ def get_article_text() -> str:
     print("1. Type or paste article text")
     print("2. Read an article from a .txt file")
     choice = input("Enter 1 or 2: ").strip()
-
     if choice == "1":
         print("Paste or type your article. Press Enter on an empty line when finished.")
         lines: list[str] = []
@@ -99,26 +53,65 @@ def get_article_text() -> str:
                 break
             lines.append(line)
         return validate_article("\n".join(lines))
-
     if choice == "2":
-        file_path = input("Enter the .txt file path: ")
-        return read_text_file(file_path)
-
+        return read_text_file(input("Enter the .txt file path: "))
     raise ValueError("Choose 1 for typed text or 2 for a .txt file.")
+
+
+def load_summarizer():
+    """Load the free Hugging Face model onto this Mac."""
+    print("Loading the local Hugging Face model. This can take a moment...")
+    return pipeline("summarization", model=MODEL_ID)
+
+
+def summarize_text(article: str) -> str:
+    """Generate a concise local summary using a pretrained Hugging Face model."""
+    summarizer = load_summarizer()
+    result = summarizer(
+        article,
+        max_length=120,
+        min_length=30,
+        do_sample=False,
+        truncation=True,
+    )
+    return result[0]["summary_text"].strip()
+
+
+def create_takeaways(summary: str, article: str) -> list[str]:
+    """Create three readable takeaways from the summary and source text."""
+    candidates = re.split(r"(?<=[.!?])\s+", f"{summary} {article}")
+    takeaways: list[str] = []
+    seen: set[str] = set()
+    for sentence in candidates:
+        clean_sentence = sentence.strip()
+        key = clean_sentence.casefold()
+        if len(clean_sentence) >= 20 and key not in seen:
+            takeaways.append(clean_sentence)
+            seen.add(key)
+        if len(takeaways) == 3:
+            break
+    while len(takeaways) < 3:
+        takeaways.append("Review the article for more detail.")
+    return takeaways
+
+
+def format_result(summary: str, takeaways: list[str]) -> str:
+    """Present the result in the required summary-and-three-bullets format."""
+    bullets = "\n".join(f"- {item}" for item in takeaways)
+    return f"SUMMARY\n{summary}\n\nKEY TAKEAWAYS\n{bullets}"
 
 
 def main() -> None:
     """Get article text, generate its summary, and print the result."""
     try:
-        token = get_huggingface_token()
         article = get_article_text()
-        print("\nGenerating summary. Please wait...\n")
-        result = summarize_text(article, token)
-        print(result)
-    except (ValueError, RuntimeError) as error:
+        print("\nGenerating local summary. Please wait...\n")
+        summary = summarize_text(article)
+        print(format_result(summary, create_takeaways(summary, article)))
+    except (OSError, RuntimeError, ValueError) as error:
         print(f"Error: {error}")
     except Exception as error:
-        print("The Hugging Face request could not be completed.")
+        print("The local Hugging Face model could not be loaded or run.")
         print(f"Details: {error}")
 
 
