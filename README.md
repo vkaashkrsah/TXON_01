@@ -38,6 +38,26 @@ Face accounts receive limited monthly inference credits; requests may stop
 working when those credits are used. Check the Hugging Face account billing
 page if that happens.
 
+## Use the program
+
+Run the script from the project folder:
+
+```bash
+python summarizer.py
+```
+
+Then choose one input method:
+
+1. Type or paste an article into the terminal. Press Enter on an empty line to
+   tell the program that the article is complete.
+2. Enter the path to a local `.txt` file. For the included example, use:
+
+   ```text
+   input/sample_article.txt
+   ```
+
+The program prints the generated summary and three takeaways in the terminal.
+
 ## Planned project files
 
 ```text
