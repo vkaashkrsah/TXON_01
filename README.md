@@ -1,0 +1,58 @@
+# TXON_01 — Text Summarizer
+
+A beginner-friendly Python project for **TXON AI Engineer Internship, Level 01, Week 01, Task 01**.
+
+The finished program will accept text typed in the terminal or read from a local `.txt` file. It will use a Hugging Face Inference API model to create a concise summary and exactly three takeaway bullets, then display or save the result.
+
+## Project status
+
+We are building this project one part at a time. The first commit contains the project setup only; the Python summarizer and API connection will be added in later steps.
+
+## Planned project files
+
+```text
+TXON_01/
+├── input/              # Example text files to summarize
+├── output/             # Saved summaries (created when the program runs)
+├── .env.example        # Safe example of the API-key setting
+├── .gitignore          # Prevents secrets and generated files from being uploaded
+├── README.md           # Setup and usage guide
+└── requirements.txt    # Python packages used by the project
+```
+
+## What you will learn
+
+- How a Python script reads text from the terminal or a file
+- How system and user prompts guide an AI model
+- How to call a Hugging Face Inference API from Python
+- How to keep an API token private with an environment variable
+- How to save a result in a text file
+
+## Requirements
+
+- Python 3.10 or newer
+- A Hugging Face account and an API token with permission to call inference providers
+- Visual Studio Code (recommended)
+- Internet access when generating a summary
+
+The API token is private. It must be stored in a local `.env` file, which is excluded from Git. Never paste the real token into Python code, README files, screenshots, or a public GitHub repository.
+
+## Setup and run
+
+These commands will become usable after the Python script is added in a later part.
+
+1. Open this folder in Visual Studio Code.
+2. Create and activate a virtual environment.
+3. Install the packages listed in `requirements.txt`.
+4. Copy `.env.example` to `.env` and add your Hugging Face token there.
+5. Run the program and choose whether to enter text or use a `.txt` file.
+
+Detailed, beginner-friendly instructions will be added as each part is completed.
+
+## GitHub submission
+
+The repository folder follows the requested naming convention: **`TXON_01`**. When you are ready, create a GitHub repository named `TXON_01`, then connect this local Git repository to it from VS Code. Do not upload your `.env` file or reveal your token in a LinkedIn demonstration.
+
+## Internship showcase checklist
+
+After the program works, record a short walkthrough showing the input, prompt idea, code flow, and generated summary. Tag TXON in your LinkedIn post, as requested by the internship guide.
