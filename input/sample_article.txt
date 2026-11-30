@@ -1,5 +1,3 @@
-Artificial intelligence systems can help people handle repetitive tasks, analyze large collections of information, and find patterns. These systems do not understand information exactly as humans do, so their results should be checked. A useful AI project combines clear instructions, suitable input data, and careful review by a person. Beginners can start with a small text-processing task, such as summarizing an article, before moving to more complex applications.
-
 What is artificial intelligence (AI)?
 
 Artificial intelligence (AI) is a set of technologies that empowers computers to learn, reason, and perform a variety of advanced tasks in ways that used to require human intelligence, such as understanding language, analyzing data, and even providing helpful suggestions. It’s a transformational technology that can bring meaningful and positive change to people and societies and the world.
